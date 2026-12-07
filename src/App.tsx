@@ -30,6 +30,20 @@ const LEGACY_KEYS = [
   'cpl_saved_assessments_v3',
 ];
 
+function normalizeSettings(s: SystemSettings): SystemSettings {
+  return {
+    ...s,
+    companyName:
+      !s.companyName || s.companyName.trim().toLowerCase() === 'chapman prestige'
+        ? 'Chapman Prestige Limited'
+        : s.companyName,
+    companyEmail:
+      !s.companyEmail || s.companyEmail === 'chapmanprestigelimited@gmail.com'
+        ? 'chapmanprestigeltd1@gmail.com'
+        : s.companyEmail,
+  };
+}
+
 export function App() {
   const [view, setView] = useState<'assessment' | 'saved'>('assessment');
   const [settingsOpen, setSettingsOpen] = useState(false);
@@ -39,7 +53,9 @@ export function App() {
   const [settings, setSettings] = useState<SystemSettings>(() => {
     try {
       const raw = localStorage.getItem(STORAGE_KEY_SETTINGS);
-      return raw ? { ...DEFAULT_SETTINGS, ...JSON.parse(raw) } : DEFAULT_SETTINGS;
+      return raw
+        ? normalizeSettings({ ...DEFAULT_SETTINGS, ...JSON.parse(raw) })
+        : DEFAULT_SETTINGS;
     } catch {
       return DEFAULT_SETTINGS;
     }
@@ -70,7 +86,7 @@ export function App() {
         if (cancelled) return;
         setSavedAssessments(remoteAssessments);
         if (remoteSettings) {
-          setSettings((prev) => ({ ...prev, ...remoteSettings }));
+          setSettings((prev) => normalizeSettings({ ...prev, ...remoteSettings }));
         }
       } catch {
         // fallback silently if offline
@@ -189,17 +205,17 @@ export function App() {
       <header className="fixed top-0 left-0 right-0 z-40 bg-[#1B396B] text-white shadow-lg print:hidden">
         <div className="max-w-7xl mx-auto px-3 sm:px-6 h-[70px] flex items-center justify-between gap-2">
           {/* Left: CPL Logo & Name */}
-          <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
-            <div className="bg-white rounded-lg p-1 w-11 h-9 sm:w-13 sm:h-10 flex items-center justify-center shrink-0 shadow-xs">
+          <div className="flex items-center gap-2 sm:gap-3 min-w-0">
+            <div className="bg-white rounded-lg p-1 w-10 h-9 sm:w-13 sm:h-10 flex items-center justify-center shrink-0 shadow-xs">
               <img
                 src="/cpl-logo.png"
                 alt="CPL Logo"
                 className="max-h-7 sm:max-h-8 w-auto object-contain"
               />
             </div>
-            <div className="truncate">
-              <div className="font-serif font-bold text-xs sm:text-base tracking-wide text-white truncate">
-                CHAPMAN PRESTIGE
+            <div className="min-w-0">
+              <div className="font-serif font-bold text-[11px] sm:text-base tracking-wide text-white leading-tight">
+                CHAPMAN PRESTIGE LIMITED
               </div>
               <div className="flex items-center gap-1.5 mt-0.5">
                 <button

@@ -166,6 +166,9 @@ export const InspectionQuoteBuilder: React.FC<InspectionQuoteBuilderProps> = ({
   };
 
   const handleCopySummary = () => {
+    const advance70 = Math.round(calc.effectiveQuoteTotal * 0.7 * 100) / 100;
+    const balance30 = Math.round((calc.effectiveQuoteTotal - advance70) * 100) / 100;
+
     const lines = [
       `*${settings.companyName.toUpperCase()}*`,
       `Client: ${record.clientName || 'Valued Client'}${
@@ -187,8 +190,12 @@ export const InspectionQuoteBuilder: React.FC<InspectionQuoteBuilderProps> = ({
 
     lines.push(`----------------------------------`);
     lines.push(`*Total Amount: ${formatCurrency(calc.effectiveQuoteTotal)}*`);
+    lines.push(`*70% Advance (Before Work Begins): ${formatCurrency(advance70)}*`);
+    lines.push(`*30% Balance (Upon Completion): ${formatCurrency(balance30)}*`);
+    lines.push(`----------------------------------`);
     lines.push(`Bank: ${settings.bankName} (${settings.accountNumber})`);
     lines.push(`MoMo: ${settings.momoNumber} (${settings.momoName})`);
+    lines.push(`Email: ${settings.companyEmail}`);
 
     navigator.clipboard.writeText(lines.join('\n'));
     setCopiedText(true);
@@ -779,18 +786,46 @@ export const InspectionQuoteBuilder: React.FC<InspectionQuoteBuilderProps> = ({
         <div className="lg:col-span-5 space-y-5 lg:sticky lg:top-20">
           <div className="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-md">
             {/* Navy Top Header */}
-            <div className="bg-[#1B396B] text-white p-4 sm:p-5 flex items-center justify-between">
-              <div>
-                <div className="text-xs text-slate-300 font-medium">Estimated Total</div>
-                <div className="text-2xl sm:text-3xl font-bold tabular-nums text-[#8DC53E]">
-                  {formatCurrency(calc.effectiveQuoteTotal)}
+            <div className="bg-[#1B396B] text-white p-4 sm:p-5">
+              <div className="flex items-center justify-between">
+                <div>
+                  <div className="text-xs text-slate-300 font-medium">Estimated Total</div>
+                  <div className="text-2xl sm:text-3xl font-bold tabular-nums text-[#8DC53E]">
+                    {formatCurrency(calc.effectiveQuoteTotal)}
+                  </div>
+                </div>
+                <span className="px-3 py-1 rounded-full text-xs font-bold bg-white/15 text-white">
+                  {record.status === 'final_approved'
+                    ? 'Boss Approved'
+                    : 'Estimate (Not Final)'}
+                </span>
+              </div>
+
+              {/* 70% Advance Payment Banner */}
+              <div className="mt-3 pt-2.5 border-t border-white/15 grid grid-cols-2 gap-2 text-xs">
+                <div className="bg-white/10 rounded-lg px-2.5 py-1.5">
+                  <div className="text-[10px] uppercase tracking-wider text-slate-300 font-semibold">
+                    70% Before Work Begins
+                  </div>
+                  <div className="font-bold text-sm text-[#8DC53E] tabular-nums">
+                    {formatCurrency(Math.round(calc.effectiveQuoteTotal * 0.7 * 100) / 100)}
+                  </div>
+                </div>
+                <div className="bg-white/10 rounded-lg px-2.5 py-1.5">
+                  <div className="text-[10px] uppercase tracking-wider text-slate-300 font-semibold">
+                    30% Balance After Work
+                  </div>
+                  <div className="font-bold text-sm text-white tabular-nums">
+                    {formatCurrency(
+                      Math.round(
+                        (calc.effectiveQuoteTotal -
+                          Math.round(calc.effectiveQuoteTotal * 0.7 * 100) / 100) *
+                          100
+                      ) / 100
+                    )}
+                  </div>
                 </div>
               </div>
-              <span className="px-3 py-1 rounded-full text-xs font-bold bg-white/15 text-white">
-                {record.status === 'final_approved'
-                  ? 'Boss Approved'
-                  : 'Estimate (Not Final)'}
-              </span>
             </div>
 
             <div className="p-4 sm:p-5 space-y-5">

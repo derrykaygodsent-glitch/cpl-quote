@@ -24,6 +24,10 @@ export const CplDocumentPreview: React.FC<CplDocumentPreviewProps> = ({
   const rawLineSum = calc.lineItems.reduce((s, l) => s + l.amount, 0);
   const priceAdjustment = calc.effectiveQuoteTotal - rawLineSum;
 
+  const advancePayment70 = Math.round(calc.effectiveQuoteTotal * 0.7 * 100) / 100;
+  const balancePayment30 =
+    Math.round((calc.effectiveQuoteTotal - advancePayment70) * 100) / 100;
+
   const activeSofas = record.sofaItems.filter((i) => i.quantity > 0);
   const activeCars = record.carItems.filter((i) => i.quantity > 0);
   const activeLaundry = record.laundryItems.filter((i) => i.quantity > 0);
@@ -76,7 +80,7 @@ export const CplDocumentPreview: React.FC<CplDocumentPreviewProps> = ({
       </div>
 
       {/* Title Banner */}
-      <div className="bg-[#1B396B] text-white text-center font-bold py-2 text-xs sm:text-sm tracking-widest uppercase my-3 rounded-xs">
+      <div className="bg-[#1B396B] text-white text-center font-bold py-2 text-xs sm:text-sm tracking-widest uppercase my-2.5 rounded-xs">
         {isFinal ? 'INVOICE' : 'QUOTATION / ESTIMATE'}
       </div>
 
@@ -105,20 +109,20 @@ export const CplDocumentPreview: React.FC<CplDocumentPreviewProps> = ({
       )}
 
       {/* Details of Property / Items to be Cleaned */}
-      <div className="mb-4">
+      <div className="mb-3">
         <div className="text-xs font-bold text-[#1B396B] border-b border-slate-300 pb-1 mb-2 uppercase tracking-wider">
           Details of Work
         </div>
 
         {(record.services.includes('cleaning') || record.services.includes('fumigation')) &&
           calc.scopeSummaryList.length > 0 && (
-            <div className="mb-2.5">
-              <p className="italic text-[11px] text-slate-600 mb-1.5">
+            <div className="mb-2">
+              <p className="italic text-[11px] text-slate-600 mb-1">
                 The following areas are covered under this service agreement:
               </p>
               <div className="grid grid-cols-3 sm:grid-cols-4 border border-slate-300 divide-x divide-y divide-slate-300 text-center text-xs font-semibold text-slate-800 bg-white">
                 {calc.scopeSummaryList.map((item, idx) => (
-                  <div key={idx} className="p-2 flex items-center justify-center">
+                  <div key={idx} className="p-1.5 flex items-center justify-center">
                     {item}
                   </div>
                 ))}
@@ -127,13 +131,13 @@ export const CplDocumentPreview: React.FC<CplDocumentPreviewProps> = ({
           )}
 
         {record.services.includes('sofa_carpet') && activeSofas.length > 0 && (
-          <div className="mb-2.5">
-            <p className="italic text-[11px] text-slate-600 mb-1.5">
+          <div className="mb-2">
+            <p className="italic text-[11px] text-slate-600 mb-1">
               The following items are to be cleaned:
             </p>
             <div className="grid grid-cols-3 border border-slate-300 divide-x divide-y divide-slate-300 text-center text-xs font-semibold text-slate-800 bg-white">
               {activeSofas.map((item) => (
-                <div key={item.id} className="p-2">
+                <div key={item.id} className="p-1.5">
                   {item.quantity} x {item.name}
                 </div>
               ))}
@@ -142,11 +146,11 @@ export const CplDocumentPreview: React.FC<CplDocumentPreviewProps> = ({
         )}
 
         {record.services.includes('car_detailing') && activeCars.length > 0 && (
-          <div className="mb-2.5">
-            <p className="italic text-[11px] text-slate-600 mb-1.5">Vehicles to be detailed:</p>
+          <div className="mb-2">
+            <p className="italic text-[11px] text-slate-600 mb-1">Vehicles to be detailed:</p>
             <div className="grid grid-cols-3 border border-slate-300 divide-x divide-y divide-slate-300 text-center text-xs font-semibold text-slate-800 bg-white">
               {activeCars.map((item) => (
-                <div key={item.id} className="p-2">
+                <div key={item.id} className="p-1.5">
                   {item.quantity} x {item.name}
                 </div>
               ))}
@@ -155,11 +159,11 @@ export const CplDocumentPreview: React.FC<CplDocumentPreviewProps> = ({
         )}
 
         {record.services.includes('laundry') && activeLaundry.length > 0 && (
-          <div className="mb-2.5">
-            <p className="italic text-[11px] text-slate-600 mb-1.5">Laundry items:</p>
+          <div className="mb-2">
+            <p className="italic text-[11px] text-slate-600 mb-1">Laundry items:</p>
             <div className="grid grid-cols-3 border border-slate-300 divide-x divide-y divide-slate-300 text-center text-xs font-semibold text-slate-800 bg-white">
               {activeLaundry.map((item) => (
-                <div key={item.id} className="p-2">
+                <div key={item.id} className="p-1.5">
                   {item.quantity} x {item.name}
                 </div>
               ))}
@@ -169,7 +173,7 @@ export const CplDocumentPreview: React.FC<CplDocumentPreviewProps> = ({
       </div>
 
       {/* Cost Breakdown Table */}
-      <div className="mb-4 break-inside-avoid">
+      <div className="mb-3 break-inside-avoid">
         <div className="bg-[#1B396B] text-white font-bold px-3 py-1.5 text-xs uppercase tracking-wider">
           Cost Breakdown
         </div>
@@ -180,10 +184,10 @@ export const CplDocumentPreview: React.FC<CplDocumentPreviewProps> = ({
                 key={idx}
                 className="border-b border-slate-200 odd:bg-white even:bg-slate-50/60"
               >
-                <td className="border-r border-slate-200 px-2.5 py-2 text-center w-10 font-semibold text-slate-600">
+                <td className="border-r border-slate-200 px-2.5 py-1.5 text-center w-10 font-semibold text-slate-600">
                   {idx + 1}
                 </td>
-                <td className="border-r border-slate-200 px-3 py-2 font-semibold text-slate-800">
+                <td className="border-r border-slate-200 px-3 py-1.5 font-semibold text-slate-800">
                   {line.label}
                   {line.detail && (
                     <span className="ml-2 text-[11px] font-normal text-slate-500">
@@ -191,7 +195,7 @@ export const CplDocumentPreview: React.FC<CplDocumentPreviewProps> = ({
                     </span>
                   )}
                 </td>
-                <td className="px-3 py-2 w-32 font-bold text-slate-900 text-right tabular-nums">
+                <td className="px-3 py-1.5 w-32 font-bold text-slate-900 text-right tabular-nums">
                   {formatWholeCurrency(line.amount)}
                 </td>
               </tr>
@@ -199,13 +203,13 @@ export const CplDocumentPreview: React.FC<CplDocumentPreviewProps> = ({
 
             {priceAdjustment !== 0 && (
               <tr className="border-b border-slate-200 bg-amber-50/40">
-                <td className="border-r border-slate-200 px-2.5 py-2 text-center w-10 font-semibold text-slate-600">
+                <td className="border-r border-slate-200 px-2.5 py-1.5 text-center w-10 font-semibold text-slate-600">
                   {calc.lineItems.length + 1}
                 </td>
-                <td className="border-r border-slate-200 px-3 py-2 font-semibold text-slate-800">
+                <td className="border-r border-slate-200 px-3 py-1.5 font-semibold text-slate-800">
                   {priceAdjustment < 0 ? 'Agreed Discount' : 'Price Adjustment'}
                 </td>
-                <td className="px-3 py-2 w-32 font-bold text-slate-900 text-right tabular-nums">
+                <td className="px-3 py-1.5 w-32 font-bold text-slate-900 text-right tabular-nums">
                   {priceAdjustment < 0 ? '- ' : '+ '}
                   {formatWholeCurrency(Math.abs(priceAdjustment))}
                 </td>
@@ -214,22 +218,48 @@ export const CplDocumentPreview: React.FC<CplDocumentPreviewProps> = ({
           </tbody>
         </table>
 
-        <div className="flex justify-end items-center gap-3 mt-2.5 pr-1">
-          <span className="font-serif font-bold text-sm text-slate-900">
-            Total Amount Due:
-          </span>
-          <span className="font-serif font-bold text-base sm:text-lg text-[#1B396B] bg-slate-100 px-3 py-1 rounded border border-slate-200 tabular-nums">
-            {formatCurrency(calc.effectiveQuoteTotal)}
-          </span>
+        {/* PROMINENT TOTAL + 70% ADVANCE BEFORE WORK BEGINS */}
+        <div className="mt-2.5 border-2 border-[#1B396B] rounded-lg overflow-hidden">
+          <div className="bg-[#1B396B] text-white px-3.5 py-2 flex items-center justify-between">
+            <span className="font-serif font-bold text-xs sm:text-sm uppercase tracking-wider">
+              Total Amount:
+            </span>
+            <span className="font-serif font-bold text-base sm:text-lg text-[#8DC53E] tabular-nums">
+              {formatCurrency(calc.effectiveQuoteTotal)}
+            </span>
+          </div>
+
+          <div className="grid grid-cols-2 divide-x divide-slate-200 bg-slate-50 text-xs">
+            <div className="p-2.5 bg-[#8DC53E]/15">
+              <div className="font-bold text-[#1B396B] uppercase text-[11px]">
+                70% Advance (Before Work Begins)
+              </div>
+              <div className="font-bold text-sm sm:text-base text-[#1B396B] tabular-nums mt-0.5">
+                {formatCurrency(advancePayment70)}
+              </div>
+            </div>
+            <div className="p-2.5">
+              <div className="font-bold text-slate-600 uppercase text-[11px]">
+                30% Balance (Upon Completion)
+              </div>
+              <div className="font-bold text-sm sm:text-base text-slate-800 tabular-nums mt-0.5">
+                {formatCurrency(balancePayment30)}
+              </div>
+            </div>
+          </div>
+
+          <div className="bg-blue-50 border-t border-slate-200 px-3 py-1.5 text-[11px] font-bold text-[#1B396B] text-center">
+            IMPORTANT: Clients are required to pay 70% ({formatCurrency(advancePayment70)}) before work begins, and the remaining 30% ({formatCurrency(balancePayment30)}) upon completion.
+          </div>
         </div>
       </div>
 
       {/* Payment Details (Always 2 columns so it fits compactly on A4) */}
-      <div className="mt-3 break-inside-avoid">
+      <div className="mt-2.5 break-inside-avoid">
         <div className="text-xs font-bold text-[#1B396B] pb-1 border-b-2 border-[#8DC53E] uppercase tracking-wider">
           Payment Details
         </div>
-        <div className="bg-slate-50 border border-slate-200 p-3 mt-1 grid grid-cols-2 gap-y-1 gap-x-4 text-xs">
+        <div className="bg-slate-50 border border-slate-200 p-2.5 mt-1 grid grid-cols-2 gap-y-1 gap-x-4 text-xs">
           <div className="flex">
             <span className="w-28 font-bold text-[#1B396B] shrink-0">Bank Name:</span>
             <span className="text-slate-800 font-medium">{settings.bankName}</span>
@@ -258,9 +288,12 @@ export const CplDocumentPreview: React.FC<CplDocumentPreviewProps> = ({
       </div>
 
       {/* Notes */}
-      <div className="mt-3 text-[11px] text-slate-700 break-inside-avoid">
-        <div className="font-bold text-[#1B396B] mb-0.5">Notes:</div>
+      <div className="mt-2.5 text-[11px] text-slate-700 break-inside-avoid">
+        <div className="font-bold text-[#1B396B] mb-0.5">Terms &amp; Notes:</div>
         <ul className="list-disc list-inside space-y-0.5 text-slate-600">
+          <li className="font-bold text-[#1B396B]">
+            70% advance payment is required before work begins; 30% balance is payable upon completion.
+          </li>
           {record.services.includes('cleaning') && (
             <>
               <li>Labour includes general cleaning of all listed areas.</li>
@@ -276,16 +309,16 @@ export const CplDocumentPreview: React.FC<CplDocumentPreviewProps> = ({
       </div>
 
       {/* Signatures (Always 2 columns side-by-side on A4) */}
-      <div className="mt-4 pt-2 break-inside-avoid">
-        <p className="italic text-[11px] text-slate-500 mb-2">
-          By accepting this quotation, both parties agree to the terms outlined above.
+      <div className="mt-3 pt-1.5 break-inside-avoid">
+        <p className="italic text-[11px] text-slate-500 mb-1.5">
+          By accepting this quotation, both parties agree to the 70% advance payment and terms outlined above.
         </p>
         <div className="grid grid-cols-2 gap-4">
-          <div className="border border-slate-200 bg-slate-50/70 p-3 border-t-4 border-t-[#1B396B]">
-            <div className="text-[11px] font-bold text-[#1B396B] mb-2">
+          <div className="border border-slate-200 bg-slate-50/70 p-2.5 border-t-4 border-t-[#1B396B]">
+            <div className="text-[11px] font-bold text-[#1B396B] mb-1.5">
               Authorised: {settings.companyName}
             </div>
-            <div className="text-[11px] text-slate-700 space-y-1.5">
+            <div className="text-[11px] text-slate-700 space-y-1">
               <div>Signature: ________________________</div>
               <div>
                 Name: <span className="font-semibold text-slate-900">{settings.signatoryName}</span>
@@ -295,9 +328,9 @@ export const CplDocumentPreview: React.FC<CplDocumentPreviewProps> = ({
               </div>
             </div>
           </div>
-          <div className="border border-slate-200 bg-slate-50/70 p-3 border-t-4 border-t-[#8DC53E]">
-            <div className="text-[11px] font-bold text-[#1B396B] mb-2">Accepted: Client</div>
-            <div className="text-[11px] text-slate-700 space-y-1.5">
+          <div className="border border-slate-200 bg-slate-50/70 p-2.5 border-t-4 border-t-[#8DC53E]">
+            <div className="text-[11px] font-bold text-[#1B396B] mb-1.5">Accepted: Client</div>
+            <div className="text-[11px] text-slate-700 space-y-1">
               <div>Signature: ________________________</div>
               <div>
                 Name:{' '}
@@ -309,8 +342,8 @@ export const CplDocumentPreview: React.FC<CplDocumentPreviewProps> = ({
             </div>
           </div>
         </div>
-        <div className="mt-3 pt-1.5 border-t border-slate-200 text-center text-[10px] text-slate-400">
-          {settings.companyName} &nbsp;|&nbsp; {settings.companyAddress} &nbsp;|&nbsp; Confidential
+        <div className="mt-2.5 pt-1 border-t border-slate-200 text-center text-[10px] text-slate-400">
+          {settings.companyName} &nbsp;|&nbsp; {settings.companyAddress} &nbsp;|&nbsp; {settings.companyEmail}
         </div>
       </div>
     </div>

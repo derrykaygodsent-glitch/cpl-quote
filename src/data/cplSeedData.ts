@@ -120,7 +120,7 @@ export const DEFAULT_SETTINGS: SystemSettings = {
   companyName: 'Chapman Prestige Limited',
   companyAddress: 'Kwadaso-Ohwimase, Kumasi',
   companyPhone: '+233 534 134 809',
-  companyEmail: 'chapmanprestigelimited@gmail.com',
+  companyEmail: 'chapmanprestigeltd1@gmail.com',
   signatoryName: 'William Chapman',
   bankName: 'CBG',
   accountName: 'Chapman Prestige Limited',
