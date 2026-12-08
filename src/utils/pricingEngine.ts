@@ -294,7 +294,7 @@ export function calculateAssessment(
     }
     lineItems.push({
       label: 'Service Charge & Transportation',
-      detail: 'Logistics & supervision',
+      detail: `Service GH₵ ${serviceCharge} + Transport GH₵ ${transportCost}`,
       amount: serviceCharge + transportCost,
     });
   }

@@ -158,11 +158,28 @@ export const InspectionQuoteBuilder: React.FC<InspectionQuoteBuilderProps> = ({
 
   const handleLocationChange = (loc: string) => {
     const detected = detectKumasiZone(loc);
+    const nextZone = detected || (record.transportZone === 'custom' ? 'local' : record.transportZone);
+    const baseZoneFee =
+      nextZone === 'metro'
+        ? settings.transportMetro
+        : nextZone === 'outskirts'
+        ? settings.transportOutskirts
+        : settings.transportLocal;
+
     onChange({
       ...record,
       location: loc,
-      transportZone: detected || record.transportZone,
+      transportZone: nextZone,
+      customTransportFee: baseZoneFee,
     });
+  };
+
+  const getBaseZoneRate = (): number => {
+    const detected = detectKumasiZone(record.location);
+    const zone = record.transportZone !== 'custom' ? record.transportZone : detected || 'local';
+    if (zone === 'metro') return settings.transportMetro;
+    if (zone === 'outskirts') return settings.transportOutskirts;
+    return settings.transportLocal;
   };
 
   const handleCopySummary = () => {
@@ -678,7 +695,7 @@ export const InspectionQuoteBuilder: React.FC<InspectionQuoteBuilderProps> = ({
               </button>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
                 <label className="block text-xs font-bold text-slate-600 mb-1">
                   Client Name
@@ -723,12 +740,22 @@ export const InspectionQuoteBuilder: React.FC<InspectionQuoteBuilderProps> = ({
                 </label>
                 <select
                   value={record.transportZone}
-                  onChange={(e) =>
+                  onChange={(e) => {
+                    const zone = e.target.value as TransportZone;
+                    const nextFee =
+                      zone === 'local'
+                        ? settings.transportLocal
+                        : zone === 'metro'
+                        ? settings.transportMetro
+                        : zone === 'outskirts'
+                        ? settings.transportOutskirts
+                        : calc.transportCost;
                     onChange({
                       ...record,
-                      transportZone: e.target.value as TransportZone,
-                    })
-                  }
+                      transportZone: zone,
+                      customTransportFee: nextFee,
+                    });
+                  }}
                   className="w-full h-11 border border-slate-300 rounded-xl px-3 text-sm font-semibold bg-white text-slate-800"
                 >
                   <option value="local">
@@ -740,7 +767,57 @@ export const InspectionQuoteBuilder: React.FC<InspectionQuoteBuilderProps> = ({
                   <option value="outskirts">
                     Far / Outskirts ({formatWholeCurrency(settings.transportOutskirts)})
                   </option>
+                  <option value="custom">
+                    Custom Amount ({formatWholeCurrency(calc.transportCost)})
+                  </option>
                 </select>
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold text-slate-600 mb-1">
+                  Transportation Amount (GH₵)
+                </label>
+                <input
+                  type="number"
+                  min={0}
+                  placeholder="Enter transport amount"
+                  value={calc.transportCost}
+                  onChange={(e) =>
+                    onChange({
+                      ...record,
+                      transportZone: 'custom',
+                      customTransportFee: Math.max(0, Number(e.target.value)),
+                    })
+                  }
+                  className="w-full h-11 border-2 border-[#1B396B]/40 focus:border-[#1B396B] rounded-xl px-3.5 text-sm font-bold text-[#1B396B] tabular-nums bg-blue-50/30"
+                />
+                <div className="flex items-center gap-1.5 mt-1.5">
+                  <span className="text-[10px] font-bold text-slate-500">Quick Cars:</span>
+                  {[1, 2, 3].map((carCount) => {
+                    const targetAmt = getBaseZoneRate() * carCount;
+                    const active = calc.transportCost === targetAmt;
+                    return (
+                      <button
+                        key={carCount}
+                        type="button"
+                        onClick={() =>
+                          onChange({
+                            ...record,
+                            transportZone: 'custom',
+                            customTransportFee: targetAmt,
+                          })
+                        }
+                        className={`px-2 py-0.5 rounded-md text-[10px] font-bold border transition ${
+                          active
+                            ? 'bg-[#1B396B] text-white border-[#1B396B]'
+                            : 'bg-slate-100 text-slate-700 border-slate-200 hover:bg-slate-200'
+                        }`}
+                      >
+                        {carCount} {carCount === 1 ? 'Car' : 'Cars'} (GH₵ {targetAmt})
+                      </button>
+                    );
+                  })}
+                </div>
               </div>
             </div>
 
@@ -939,7 +1016,8 @@ export const InspectionQuoteBuilder: React.FC<InspectionQuoteBuilderProps> = ({
                   </span>
                   {(record.customCleanersCount != null ||
                     record.customMaterialsFee != null ||
-                    record.customServiceCharge != null) && (
+                    record.customServiceCharge != null ||
+                    record.transportZone === 'custom') && (
                     <button
                       type="button"
                       onClick={() =>
@@ -948,6 +1026,7 @@ export const InspectionQuoteBuilder: React.FC<InspectionQuoteBuilderProps> = ({
                           customCleanersCount: null,
                           customMaterialsFee: null,
                           customServiceCharge: null,
+                          transportZone: detectKumasiZone(record.location) || 'local',
                         })
                       }
                       className="text-xs font-bold text-[#1B396B] underline"
@@ -958,7 +1037,7 @@ export const InspectionQuoteBuilder: React.FC<InspectionQuoteBuilderProps> = ({
                 </div>
 
                 {record.services.includes('cleaning') && (
-                  <div className="grid grid-cols-3 gap-2 pb-1">
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pb-1">
                     <div>
                       <label className="block text-[11px] font-bold text-slate-500 mb-1">
                         Cleaners
@@ -995,6 +1074,24 @@ export const InspectionQuoteBuilder: React.FC<InspectionQuoteBuilderProps> = ({
                       <span className="block text-[10px] text-slate-400 mt-0.5">
                         Mach. {calc.machineryPortion} + Mat. {calc.consumablesPortion}
                       </span>
+                    </div>
+                    <div>
+                      <label className="block text-[11px] font-bold text-slate-500 mb-1">
+                        Transport (GH₵)
+                      </label>
+                      <input
+                        type="number"
+                        min={0}
+                        value={calc.transportCost}
+                        onChange={(e) =>
+                          onChange({
+                            ...record,
+                            transportZone: 'custom',
+                            customTransportFee: Math.max(0, Number(e.target.value)),
+                          })
+                        }
+                        className="w-full h-10 border border-slate-300 rounded-lg px-2.5 text-sm font-bold text-[#1B396B] tabular-nums"
+                      />
                     </div>
                     <div>
                       <label className="block text-[11px] font-bold text-slate-500 mb-1">
