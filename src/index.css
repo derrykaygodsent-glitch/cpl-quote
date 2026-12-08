@@ -4,7 +4,7 @@
 
 @page {
   size: A4 portrait;
-  margin: 10mm 12mm;
+  margin: 0mm !important;
 }
 
 * {
@@ -15,7 +15,7 @@
 @media print {
   html,
   body {
-    width: 100%;
+    width: 210mm !important;
     margin: 0 !important;
     padding: 0 !important;
     background: #ffffff !important;
@@ -31,9 +31,10 @@
 
   .a4-sheet {
     width: 100% !important;
-    max-width: 186mm !important;
+    max-width: 210mm !important;
     margin: 0 auto !important;
-    padding: 0 !important;
+    padding: 10mm 12mm !important;
+    box-sizing: border-box !important;
     border: none !important;
     box-shadow: none !important;
     border-radius: 0 !important;

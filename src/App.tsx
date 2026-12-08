@@ -111,6 +111,11 @@ export function App() {
     }
   }, [settings]);
 
+  useEffect(() => {
+    const client = currentRecord.clientName.trim();
+    document.title = client ? `CPL Quote - ${client}` : 'CPL Quote';
+  }, [currentRecord.clientName]);
+
   const calculation = useMemo(
     () => calculateAssessment(currentRecord, settings),
     [currentRecord, settings]
