@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import React, { useState } from 'react';
 import {
   detectKumasiZone,
   KUMASI_ZONES,
@@ -18,7 +18,6 @@ import {
   formatCurrency,
   formatWholeCurrency,
 } from '../utils/pricingEngine';
-import { downloadInvoicePdf } from '../utils/pdfExport';
 import { CplDocumentPreview } from './CplDocumentPreview';
 
 interface InspectionQuoteBuilderProps {
@@ -64,22 +63,6 @@ export const InspectionQuoteBuilder: React.FC<InspectionQuoteBuilderProps> = ({
   const [showInvoiceModal, setShowInvoiceModal] = useState(false);
   const [showZoneGuide, setShowZoneGuide] = useState(false);
   const [copiedText, setCopiedText] = useState(false);
-  const [generatingPdf, setGeneratingPdf] = useState(false);
-  const pdfCaptureRef = useRef<HTMLDivElement | null>(null);
-
-  const handleDownloadPdf = async () => {
-    if (!pdfCaptureRef.current || generatingPdf) return;
-    setGeneratingPdf(true);
-    try {
-      await downloadInvoicePdf(
-        pdfCaptureRef.current,
-        record.clientName,
-        record.reference
-      );
-    } finally {
-      setGeneratingPdf(false);
-    }
-  };
 
   const toggleService = (service: ServiceType) => {
     const active = record.services.includes(service);
@@ -1323,7 +1306,7 @@ export const InspectionQuoteBuilder: React.FC<InspectionQuoteBuilderProps> = ({
                   onClick={() => setShowInvoiceModal(true)}
                   className="h-11 rounded-xl bg-[#1B396B] hover:bg-[#12274A] text-white font-bold text-xs sm:text-sm transition"
                 >
-                  View / Download PDF
+                  View / Print Invoice
                 </button>
 
                 <button
@@ -1348,11 +1331,10 @@ export const InspectionQuoteBuilder: React.FC<InspectionQuoteBuilderProps> = ({
               <div className="flex items-center gap-2">
                 <button
                   type="button"
-                  onClick={handleDownloadPdf}
-                  disabled={generatingPdf}
-                  className="bg-[#8DC53E] hover:bg-[#7ab030] disabled:opacity-60 text-slate-950 font-bold text-xs px-4 py-2 rounded-lg"
+                  onClick={() => window.print()}
+                  className="bg-[#8DC53E] hover:bg-[#7ab030] text-slate-950 font-bold text-xs px-4 py-2 rounded-lg"
                 >
-                  {generatingPdf ? 'Generating PDF...' : 'Download A4 PDF'}
+                  Print / Save A4 PDF
                 </button>
                 <button
                   type="button"
@@ -1370,29 +1352,9 @@ export const InspectionQuoteBuilder: React.FC<InspectionQuoteBuilderProps> = ({
         </div>
       )}
 
-      {/* HIDDEN LOCKED-A4 CONTAINER FOR DIRECT PDF EXPORT (NO BROWSER URL WATERMARK EVER) */}
-      <div
-        aria-hidden="true"
-        className="fixed -left-[9999px] top-0 pointer-events-none no-print print:hidden"
-      >
-        <div ref={pdfCaptureRef}>
-          <CplDocumentPreview
-            record={record}
-            calc={calc}
-            settings={settings}
-            forceA4Desktop={true}
-          />
-        </div>
-      </div>
-
       {/* DEDICATED CLEAN A4 PRINT SHEET */}
       <div className="hidden print:block w-full">
-        <CplDocumentPreview
-          record={record}
-          calc={calc}
-          settings={settings}
-          forceA4Desktop={true}
-        />
+        <CplDocumentPreview record={record} calc={calc} settings={settings} />
       </div>
     </div>
   );

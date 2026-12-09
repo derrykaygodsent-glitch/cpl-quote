@@ -13,7 +13,6 @@ interface CplDocumentPreviewProps {
   record: AssessmentRecord;
   calc: AssessmentCalculation;
   settings: SystemSettings;
-  forceA4Desktop?: boolean;
 }
 
 function formatTableAmount(amount: number): string {
@@ -27,7 +26,6 @@ export const CplDocumentPreview: React.FC<CplDocumentPreviewProps> = ({
   record,
   calc,
   settings,
-  forceA4Desktop = false,
 }) => {
   const isFinal = record.status === 'final_approved';
   const rawLineSum = calc.lineItems.reduce((s, l) => s + l.amount, 0);
@@ -56,57 +54,29 @@ export const CplDocumentPreview: React.FC<CplDocumentPreviewProps> = ({
   const activeLaundry = record.laundryItems.filter((i) => i.quantity > 0);
 
   return (
-    <div
-      className={`a4-sheet bg-white text-slate-800 mx-auto overflow-hidden ${
-        forceA4Desktop
-          ? 'w-[794px] p-8'
-          : 'border border-slate-200 rounded-xl p-3.5 sm:p-8 w-full max-w-[794px] shadow-md'
-      }`}
-    >
+    <div className="a4-sheet bg-white border border-slate-200 rounded-xl p-3.5 sm:p-8 text-slate-800 w-full max-w-[794px] mx-auto shadow-md overflow-hidden">
       {/* Official CPL Letterhead with Logo */}
       <div className="mb-3">
         <div className="flex flex-row items-center justify-between gap-2 sm:gap-4 pb-2.5">
           <div className="flex flex-row items-center gap-2.5 sm:gap-3.5 min-w-0">
-            <div
-              className={`${
-                forceA4Desktop ? 'w-28' : 'w-16 sm:w-28'
-              } shrink-0 bg-white p-1 flex items-center justify-center border border-slate-100 rounded`}
-            >
+            <div className="w-16 sm:w-28 shrink-0 bg-white p-1 flex items-center justify-center border border-slate-100 rounded">
               <img
                 src="/cpl-logo.png"
                 alt="Chapman Prestige Limited"
-                className={`${
-                  forceA4Desktop ? 'max-h-14' : 'max-h-11 sm:max-h-14'
-                } w-auto object-contain`}
+                className="max-h-11 sm:max-h-14 w-auto object-contain"
               />
             </div>
             <div className="min-w-0">
-              <h1
-                className={`font-serif ${
-                  forceA4Desktop ? 'text-xl' : 'text-sm sm:text-xl'
-                } font-bold tracking-wide text-[#1B396B] uppercase leading-tight`}
-              >
+              <h1 className="font-serif text-sm sm:text-xl font-bold tracking-wide text-[#1B396B] uppercase leading-tight">
                 {settings.companyName}
               </h1>
-              <p
-                className={`italic text-slate-500 ${
-                  forceA4Desktop ? 'text-xs' : 'text-[10px] sm:text-xs'
-                }`}
-              >
+              <p className="italic text-slate-500 text-[10px] sm:text-xs">
                 Professional Cleaning &amp; Laundry Services
               </p>
-              <p
-                className={`text-slate-600 ${
-                  forceA4Desktop ? 'text-[11px]' : 'text-[10px] sm:text-[11px]'
-                } mt-0.5`}
-              >
+              <p className="text-slate-600 text-[10px] sm:text-[11px] mt-0.5">
                 {settings.companyAddress} | Tel: {settings.companyPhone}
               </p>
-              <p
-                className={`text-slate-600 ${
-                  forceA4Desktop ? 'text-[11px]' : 'text-[10px] sm:text-[11px]'
-                }`}
-              >
+              <p className="text-slate-600 text-[10px] sm:text-[11px] break-all sm:break-normal">
                 {settings.companyEmail} | www.chapmanprestige.com
               </p>
             </div>
@@ -128,11 +98,7 @@ export const CplDocumentPreview: React.FC<CplDocumentPreviewProps> = ({
       </div>
 
       {/* Title Banner */}
-      <div
-        className={`bg-[#1B396B] text-white text-center font-bold py-2 ${
-          forceA4Desktop ? 'text-sm' : 'text-xs sm:text-sm'
-        } tracking-widest uppercase my-2.5 rounded-xs`}
-      >
+      <div className="bg-[#1B396B] text-white text-center font-bold py-2 text-xs sm:text-sm tracking-widest uppercase my-2.5 rounded-xs">
         {isFinal ? 'INVOICE' : 'QUOTATION / INVOICE'}
       </div>
 
@@ -191,11 +157,7 @@ export const CplDocumentPreview: React.FC<CplDocumentPreviewProps> = ({
                 </span>{' '}
                 covered under this service agreement:
               </p>
-              <div
-                className={`grid ${
-                  forceA4Desktop ? 'grid-cols-4' : 'grid-cols-2 sm:grid-cols-4'
-                } border border-slate-300 divide-x divide-y divide-slate-300 text-center text-xs font-semibold text-slate-800 bg-white`}
-              >
+              <div className="grid grid-cols-2 sm:grid-cols-4 border border-slate-300 divide-x divide-y divide-slate-300 text-center text-xs font-semibold text-slate-800 bg-white">
                 {calc.scopeSummaryList.map((item, idx) => (
                   <div key={idx} className="p-1.5 flex items-center justify-center">
                     {item}
@@ -213,11 +175,7 @@ export const CplDocumentPreview: React.FC<CplDocumentPreviewProps> = ({
             <p className="italic text-[11px] text-slate-600 mb-1">
               The following items are to be cleaned:
             </p>
-            <div
-              className={`grid ${
-                forceA4Desktop ? 'grid-cols-3' : 'grid-cols-2 sm:grid-cols-3'
-              } border border-slate-300 divide-x divide-y divide-slate-300 text-center text-xs font-semibold text-slate-800 bg-white`}
-            >
+            <div className="grid grid-cols-2 sm:grid-cols-3 border border-slate-300 divide-x divide-y divide-slate-300 text-center text-xs font-semibold text-slate-800 bg-white">
               {activeSofas.map((item) => (
                 <div key={item.id} className="p-1.5">
                   {item.quantity} x {item.name}
@@ -230,11 +188,7 @@ export const CplDocumentPreview: React.FC<CplDocumentPreviewProps> = ({
         {record.services.includes('car_detailing') && activeCars.length > 0 && (
           <div className="mb-2">
             <p className="italic text-[11px] text-slate-600 mb-1">Vehicles to be detailed:</p>
-            <div
-              className={`grid ${
-                forceA4Desktop ? 'grid-cols-3' : 'grid-cols-2 sm:grid-cols-3'
-              } border border-slate-300 divide-x divide-y divide-slate-300 text-center text-xs font-semibold text-slate-800 bg-white`}
-            >
+            <div className="grid grid-cols-2 sm:grid-cols-3 border border-slate-300 divide-x divide-y divide-slate-300 text-center text-xs font-semibold text-slate-800 bg-white">
               {activeCars.map((item) => (
                 <div key={item.id} className="p-1.5">
                   {item.quantity} x {item.name}
@@ -247,11 +201,7 @@ export const CplDocumentPreview: React.FC<CplDocumentPreviewProps> = ({
         {record.services.includes('laundry') && activeLaundry.length > 0 && (
           <div className="mb-2">
             <p className="italic text-[11px] text-slate-600 mb-1">Laundry items:</p>
-            <div
-              className={`grid ${
-                forceA4Desktop ? 'grid-cols-3' : 'grid-cols-2 sm:grid-cols-3'
-              } border border-slate-300 divide-x divide-y divide-slate-300 text-center text-xs font-semibold text-slate-800 bg-white`}
-            >
+            <div className="grid grid-cols-2 sm:grid-cols-3 border border-slate-300 divide-x divide-y divide-slate-300 text-center text-xs font-semibold text-slate-800 bg-white">
               {activeLaundry.map((item) => (
                 <div key={item.id} className="p-1.5">
                   {item.quantity} x {item.name}
@@ -328,18 +278,8 @@ export const CplDocumentPreview: React.FC<CplDocumentPreviewProps> = ({
             Payment Terms
           </div>
 
-          <div
-            className={`grid ${
-              forceA4Desktop
-                ? 'grid-cols-2 divide-x'
-                : 'grid-cols-1 sm:grid-cols-2 divide-y sm:divide-y-0 sm:divide-x'
-            } divide-slate-200 bg-white text-xs`}
-          >
-            <div
-              className={`p-2.5 bg-[#8DC53E]/15 ${
-                forceA4Desktop ? 'block' : 'flex items-center justify-between sm:block'
-              }`}
-            >
+          <div className="grid grid-cols-1 sm:grid-cols-2 divide-y sm:divide-y-0 sm:divide-x divide-slate-200 bg-white text-xs">
+            <div className="p-2.5 bg-[#8DC53E]/15 flex items-center justify-between sm:block">
               <div className="font-bold text-[#1B396B] text-[11px] uppercase">
                 70% Advance Payment (Before Work Commences)
               </div>
@@ -347,11 +287,7 @@ export const CplDocumentPreview: React.FC<CplDocumentPreviewProps> = ({
                 {formatCurrency(advancePayment70)}
               </div>
             </div>
-            <div
-              className={`p-2.5 ${
-                forceA4Desktop ? 'block' : 'flex items-center justify-between sm:block'
-              }`}
-            >
+            <div className="p-2.5 flex items-center justify-between sm:block">
               <div className="font-bold text-slate-700 text-[11px] uppercase">
                 30% Balance Payment (Upon Completion)
               </div>
@@ -376,11 +312,7 @@ export const CplDocumentPreview: React.FC<CplDocumentPreviewProps> = ({
         <div className="text-xs font-bold text-[#1B396B] pb-1 border-b-2 border-[#8DC53E] uppercase tracking-wider">
           Payment Details
         </div>
-        <div
-          className={`bg-slate-50 border border-slate-200 p-2.5 mt-1 grid ${
-            forceA4Desktop ? 'grid-cols-2' : 'grid-cols-1 sm:grid-cols-2'
-          } gap-y-1 gap-x-4 text-xs`}
-        >
+        <div className="bg-slate-50 border border-slate-200 p-2.5 mt-1 grid grid-cols-1 sm:grid-cols-2 gap-y-1 gap-x-4 text-xs">
           <div className="flex">
             <span className="w-28 font-bold text-[#1B396B] shrink-0">Bank Name:</span>
             <span className="text-slate-800 font-medium">{settings.bankName}</span>
@@ -399,7 +331,7 @@ export const CplDocumentPreview: React.FC<CplDocumentPreviewProps> = ({
             <span className="w-28 font-bold text-[#1B396B] shrink-0">Branch:</span>
             <span className="text-slate-800">{settings.bankBranch}</span>
           </div>
-          <div className={`flex ${forceA4Desktop ? 'col-span-2' : 'sm:col-span-2'}`}>
+          <div className="flex sm:col-span-2">
             <span className="w-28 font-bold text-[#1B396B] shrink-0">Mobile Money:</span>
             <span className="text-slate-800 font-medium">
               {settings.momoNumber} ({settings.momoName})
