@@ -25,6 +25,7 @@ export interface AssessmentCalculation {
   materialsCost: number; // machineryPortion + consumablesPortion
   transportCost: number;
   serviceCharge: number;
+  serviceAndLogisticsCost: number;
 
   // Department Subtotals
   cleaningSubtotal: number;
@@ -133,6 +134,7 @@ export function calculateAssessment(
     hasCleaning &&
     (totalRoomsCount > 0 ||
       record.customCleanersCount != null ||
+      record.customLabourCost != null ||
       record.customMaterialsFee != null ||
       record.customServiceCharge != null);
 
@@ -160,7 +162,9 @@ export function calculateAssessment(
         ? settings.cleanerMonthlyRate
         : settings.cleanerDailyRate;
 
-    labourCost = effectiveCleaners * cleanerRate;
+    const autoLabourCost = effectiveCleaners * cleanerRate;
+    labourCost =
+      record.customLabourCost != null ? record.customLabourCost : autoLabourCost;
 
     // Materials & Machinery: Fixed Machinery + Small Step-Based Consumables
     if (record.equipmentMode === 'client_supplied') {
@@ -273,7 +277,7 @@ export function calculateAssessment(
     );
   }
 
-  // Line items for Quote Sheet
+  // Line items for Quote Sheet (Only Labour shows cleaner count; zero commentary on Materials & Service Charge)
   const lineItems: LineBreakdownItem[] = [];
   if (hasCleaningActivity) {
     lineItems.push({
@@ -287,16 +291,13 @@ export function calculateAssessment(
           record.equipmentMode === 'chemicals_only'
             ? 'Cleaning Materials'
             : 'Materials & Machinery',
-        detail:
-          record.customMaterialsFee != null
-            ? 'Cleaning agents & equipment'
-            : `Machinery GH₵ ${machineryPortion} + Materials GH₵ ${consumablesPortion}`,
+        detail: '',
         amount: materialsCost,
       });
     }
     lineItems.push({
-      label: 'Service Charge & Transportation',
-      detail: `Service GH₵ ${serviceCharge} + Transport GH₵ ${transportCost}`,
+      label: 'Service Charge, Logistics & Supervision',
+      detail: '',
       amount: serviceCharge + transportCost,
     });
   }
@@ -313,8 +314,8 @@ export function calculateAssessment(
       });
     if (sofaCallout > 0) {
       lineItems.push({
-        label: 'Service Charges & Transportation',
-        detail: 'Equipment & logistics',
+        label: 'Service Charge, Logistics & Supervision',
+        detail: '',
         amount: sofaCallout,
       });
     }
@@ -343,8 +344,8 @@ export function calculateAssessment(
       });
     if (carSubtotal > 0 && !hasCleaning && !services.includes('sofa_carpet')) {
       lineItems.push({
-        label: 'Service Charge & Transportation',
-        detail: 'Mobile logistics',
+        label: 'Service Charge, Logistics & Supervision',
+        detail: '',
         amount: transportCost,
       });
     }
@@ -438,6 +439,7 @@ export function calculateAssessment(
     materialsCost,
     transportCost,
     serviceCharge,
+    serviceAndLogisticsCost: hasCleaningActivity ? serviceCharge + transportCost : 0,
     cleaningSubtotal,
     sofaSubtotal,
     fumigationSubtotal,

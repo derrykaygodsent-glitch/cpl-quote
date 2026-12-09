@@ -205,10 +205,10 @@ export function App() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-100 text-slate-900 flex flex-col pt-[76px] print:pt-0 print:bg-white">
+    <div className="min-h-screen bg-slate-100 text-slate-900 flex flex-col pt-[84px] print:pt-0 print:bg-white">
       {/* FIXED NON-SCROLLING TOP BAR WITH LOGO & LIVE TOTAL */}
       <header className="fixed top-0 left-0 right-0 z-40 bg-[#1B396B] text-white shadow-lg print:hidden">
-        <div className="max-w-7xl mx-auto px-3 sm:px-6 h-[70px] flex items-center justify-between gap-2">
+        <div className="max-w-7xl mx-auto px-3 sm:px-6 min-h-[74px] py-1.5 flex items-center justify-between gap-2">
           {/* Left: CPL Logo & Name */}
           <div className="flex items-center gap-2 sm:gap-3 min-w-0">
             <div className="bg-white rounded-lg p-1 w-10 h-9 sm:w-13 sm:h-10 flex items-center justify-center shrink-0 shadow-xs">

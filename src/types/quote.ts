@@ -70,6 +70,7 @@ export interface AssessmentRecord {
 
   // Manual adjustments / Boss finalization
   customCleanersCount: number | null;
+  customLabourCost?: number | null;
   customMaterialsFee: number | null;
   customServiceCharge: number | null;
   discountPercent?: number | null;

@@ -125,6 +125,7 @@ export const InspectionQuoteBuilder: React.FC<InspectionQuoteBuilderProps> = ({
         [key]: Math.max(0, current + delta),
       },
       customCleanersCount: null,
+      customLabourCost: null,
       customMaterialsFee: null,
       customServiceCharge: null,
     });
@@ -198,11 +199,14 @@ export const InspectionQuoteBuilder: React.FC<InspectionQuoteBuilderProps> = ({
       (record.services.includes('cleaning') || record.services.includes('fumigation')) &&
       calc.scopeSummaryList.length > 0
     ) {
-      lines.push(`Work Covered: ${calc.scopeSummaryList.join(', ')}`);
+      lines.push(
+        `Work Covered (${calc.totalRoomsCount} Areas): ${calc.scopeSummaryList.join(', ')}`
+      );
     }
 
     calc.lineItems.forEach((item) => {
-      lines.push(`• ${item.label}: ${formatWholeCurrency(item.amount)}`);
+      const desc = item.detail ? `${item.label} (${item.detail})` : item.label;
+      lines.push(`• ${desc}: ${formatCurrency(item.amount)}`);
     });
 
     if (calc.discountPercent > 0 && calc.discountAmount > 0) {
@@ -1088,13 +1092,14 @@ export const InspectionQuoteBuilder: React.FC<InspectionQuoteBuilderProps> = ({
                 </div>
               </div>
 
-              {/* Simple Cost Breakdown (Labour, Materials & Machinery, Service Charge) */}
-              <div className="border-t border-slate-200 pt-4 space-y-2.5">
+              {/* Simple Cost Breakdown (Editable directly to match Boss's exact figures) */}
+              <div className="border-t border-slate-200 pt-4 space-y-3">
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-bold uppercase text-slate-500">
-                    What Client is Paying For
+                    Cost Breakdown (Tap Any Box to Edit)
                   </span>
                   {(record.customCleanersCount != null ||
+                    record.customLabourCost != null ||
                     record.customMaterialsFee != null ||
                     record.customServiceCharge != null ||
                     record.transportZone === 'custom') && (
@@ -1104,23 +1109,25 @@ export const InspectionQuoteBuilder: React.FC<InspectionQuoteBuilderProps> = ({
                         onChange({
                           ...record,
                           customCleanersCount: null,
+                          customLabourCost: null,
                           customMaterialsFee: null,
                           customServiceCharge: null,
+                          bossFinalPrice: null,
                           transportZone: detectKumasiZone(record.location) || 'local',
                         })
                       }
                       className="text-xs font-bold text-[#1B396B] underline"
                     >
-                      Reset numbers
+                      Reset to Auto
                     </button>
                   )}
                 </div>
 
                 {record.services.includes('cleaning') && (
-                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pb-1">
+                  <div className="grid grid-cols-2 gap-2.5 pb-1">
                     <div>
-                      <label className="block text-[11px] font-bold text-slate-500 mb-1">
-                        Cleaners
+                      <label className="block text-[11px] font-bold text-slate-600 mb-1">
+                        Number of Cleaners
                       </label>
                       <input
                         type="number"
@@ -1136,8 +1143,26 @@ export const InspectionQuoteBuilder: React.FC<InspectionQuoteBuilderProps> = ({
                       />
                     </div>
                     <div>
-                      <label className="block text-[11px] font-bold text-slate-500 mb-1">
-                        Machinery + Materials
+                      <label className="block text-[11px] font-bold text-slate-600 mb-1">
+                        1. Labour (GH₵)
+                      </label>
+                      <input
+                        type="number"
+                        min={0}
+                        value={calc.labourCost}
+                        onChange={(e) =>
+                          onChange({
+                            ...record,
+                            customLabourCost: Math.max(0, Number(e.target.value)),
+                            bossFinalPrice: null,
+                          })
+                        }
+                        className="w-full h-10 border border-slate-300 rounded-lg px-2.5 text-sm font-bold text-[#1B396B] tabular-nums"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-[11px] font-bold text-slate-600 mb-1">
+                        2. Materials &amp; Machinery (GH₵)
                       </label>
                       <input
                         type="number"
@@ -1147,46 +1172,28 @@ export const InspectionQuoteBuilder: React.FC<InspectionQuoteBuilderProps> = ({
                           onChange({
                             ...record,
                             customMaterialsFee: Math.max(0, Number(e.target.value)),
-                          })
-                        }
-                        className="w-full h-10 border border-slate-300 rounded-lg px-2.5 text-sm font-bold text-[#1B396B] tabular-nums"
-                      />
-                      <span className="block text-[10px] text-slate-400 mt-0.5">
-                        Mach. {calc.machineryPortion} + Mat. {calc.consumablesPortion}
-                      </span>
-                    </div>
-                    <div>
-                      <label className="block text-[11px] font-bold text-slate-500 mb-1">
-                        Transport (GH₵)
-                      </label>
-                      <input
-                        type="number"
-                        min={0}
-                        value={calc.transportCost}
-                        onChange={(e) =>
-                          onChange({
-                            ...record,
-                            transportZone: 'custom',
-                            customTransportFee: Math.max(0, Number(e.target.value)),
+                            bossFinalPrice: null,
                           })
                         }
                         className="w-full h-10 border border-slate-300 rounded-lg px-2.5 text-sm font-bold text-[#1B396B] tabular-nums"
                       />
                     </div>
                     <div>
-                      <label className="block text-[11px] font-bold text-slate-500 mb-1">
-                        Service Fee (GH₵)
+                      <label className="block text-[11px] font-bold text-slate-600 mb-1">
+                        3. Service, Logistics &amp; Sup. (GH₵)
                       </label>
                       <input
                         type="number"
                         min={0}
-                        value={calc.serviceCharge}
-                        onChange={(e) =>
+                        value={calc.serviceAndLogisticsCost}
+                        onChange={(e) => {
+                          const desiredTotal = Math.max(0, Number(e.target.value));
                           onChange({
                             ...record,
-                            customServiceCharge: Math.max(0, Number(e.target.value)),
-                          })
-                        }
+                            customServiceCharge: desiredTotal - calc.transportCost,
+                            bossFinalPrice: null,
+                          });
+                        }}
                         className="w-full h-10 border border-slate-300 rounded-lg px-2.5 text-sm font-bold text-[#1B396B] tabular-nums"
                       />
                     </div>
@@ -1201,10 +1208,14 @@ export const InspectionQuoteBuilder: React.FC<InspectionQuoteBuilderProps> = ({
                     >
                       <div>
                         <span className="font-semibold text-slate-800">{line.label}</span>
-                        <span className="text-xs text-slate-500 ml-1.5">({line.detail})</span>
+                        {line.detail && (
+                          <span className="text-xs text-slate-500 ml-1.5">
+                            ({line.detail})
+                          </span>
+                        )}
                       </div>
                       <span className="font-bold text-slate-900 tabular-nums">
-                        {formatWholeCurrency(line.amount)}
+                        {formatCurrency(line.amount)}
                       </span>
                     </div>
                   ))}
@@ -1304,10 +1315,8 @@ export const InspectionQuoteBuilder: React.FC<InspectionQuoteBuilderProps> = ({
                 </button>
               </div>
             </div>
-            <div className="bg-slate-200 p-2 sm:p-6 rounded-b-2xl overflow-x-auto">
-              <div className="min-w-[640px] sm:min-w-0">
-                <CplDocumentPreview record={record} calc={calc} settings={settings} />
-              </div>
+            <div className="bg-slate-200 p-2 sm:p-6 rounded-b-2xl">
+              <CplDocumentPreview record={record} calc={calc} settings={settings} />
             </div>
           </div>
         </div>
