@@ -207,7 +207,11 @@ export const CplDocumentPreview: React.FC<CplDocumentPreviewProps> = ({
                   {calc.lineItems.length + 1}
                 </td>
                 <td className="border-r border-slate-200 px-3 py-1.5 font-semibold text-slate-800">
-                  {priceAdjustment < 0 ? 'Agreed Discount' : 'Price Adjustment'}
+                  {priceAdjustment < 0
+                    ? calc.discountPercent > 0
+                      ? `Discount (${calc.discountPercent}% Off)`
+                      : 'Agreed Discount'
+                    : 'Price Adjustment'}
                 </td>
                 <td className="px-3 py-1.5 w-32 font-bold text-slate-900 text-right tabular-nums">
                   {priceAdjustment < 0 ? '- ' : '+ '}

@@ -205,6 +205,12 @@ export const InspectionQuoteBuilder: React.FC<InspectionQuoteBuilderProps> = ({
       lines.push(`• ${item.label}: ${formatWholeCurrency(item.amount)}`);
     });
 
+    if (calc.discountPercent > 0 && calc.discountAmount > 0) {
+      lines.push(
+        `• Discount (${calc.discountPercent}% Off): -${formatWholeCurrency(calc.discountAmount)}`
+      );
+    }
+
     lines.push(`----------------------------------`);
     lines.push(`*Total Amount: ${formatCurrency(calc.effectiveQuoteTotal)}*`);
     lines.push(`*70% Advance (Before Work Begins): ${formatCurrency(advance70)}*`);
@@ -942,33 +948,107 @@ export const InspectionQuoteBuilder: React.FC<InspectionQuoteBuilderProps> = ({
                 </div>
               </div>
 
-              {/* Simple "What Client Wants to Pay" Check */}
-              <div className="bg-slate-50 rounded-xl p-3.5 border border-slate-200">
-                <label className="block text-xs font-bold text-slate-700 mb-1.5">
-                  If Client Bargains, Enter Their Price (GH₵):
-                </label>
-                <div className="flex gap-2">
-                  <input
-                    type="number"
-                    placeholder={`e.g. ${calc.targetQuote}`}
-                    value={record.clientOfferedPrice ?? ''}
-                    onChange={(e) =>
-                      onChange({
-                        ...record,
-                        clientOfferedPrice: e.target.value ? Number(e.target.value) : null,
-                      })
-                    }
-                    className="flex-1 h-11 border border-slate-300 rounded-xl px-3.5 text-base font-bold text-slate-900 bg-white tabular-nums"
-                  />
-                  {record.clientOfferedPrice != null && (
-                    <button
-                      type="button"
-                      onClick={() => onChange({ ...record, clientOfferedPrice: null })}
-                      className="px-3.5 h-11 rounded-xl border border-slate-300 bg-white text-xs font-bold text-slate-600"
-                    >
-                      Clear
-                    </button>
-                  )}
+              {/* Simple "What Client Wants to Pay" Check + Percentage Discount Buttons */}
+              <div className="bg-slate-50 rounded-xl p-3.5 border border-slate-200 space-y-3">
+                {/* Percentage Discount Buttons */}
+                <div>
+                  <div className="flex items-center justify-between mb-1.5">
+                    <span className="text-xs font-bold text-slate-700">
+                      Give Discount (%):
+                    </span>
+                    {calc.discountPercent > 0 && (
+                      <span className="text-xs font-bold text-[#1B396B]">
+                        -{formatWholeCurrency(calc.discountAmount)} ({calc.discountPercent}% off)
+                      </span>
+                    )}
+                  </div>
+
+                  <div className="grid grid-cols-5 gap-1.5">
+                    {[5, 10, 15, 20].map((pct) => {
+                      const isActive =
+                        record.discountPercent === pct && record.clientOfferedPrice == null;
+                      return (
+                        <button
+                          key={pct}
+                          type="button"
+                          onClick={() =>
+                            onChange({
+                              ...record,
+                              discountPercent: isActive ? null : pct,
+                              clientOfferedPrice: null,
+                            })
+                          }
+                          className={`h-10 rounded-xl text-xs font-bold border transition active:scale-95 ${
+                            isActive
+                              ? 'bg-[#1B396B] text-white border-[#1B396B] shadow-xs'
+                              : 'bg-white text-slate-800 border-slate-300 hover:bg-slate-100'
+                          }`}
+                        >
+                          {pct}%
+                        </button>
+                      );
+                    })}
+
+                    <div className="relative">
+                      <input
+                        type="number"
+                        min={0}
+                        max={100}
+                        placeholder="%"
+                        value={record.discountPercent ?? ''}
+                        onChange={(e) =>
+                          onChange({
+                            ...record,
+                            discountPercent: e.target.value
+                              ? Math.min(100, Math.max(0, Number(e.target.value)))
+                              : null,
+                            clientOfferedPrice: null,
+                          })
+                        }
+                        className="w-full h-10 border border-slate-300 rounded-xl px-2 text-center text-xs font-bold text-[#1B396B] bg-white tabular-nums"
+                      />
+                    </div>
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 mb-1.5">
+                    Or Enter Client's Price Directly (GH₵):
+                  </label>
+                  <div className="flex gap-2">
+                    <input
+                      type="number"
+                      placeholder={
+                        calc.discountPercent > 0
+                          ? `${calc.effectiveQuoteTotal} (${calc.discountPercent}% off)`
+                          : `e.g. ${calc.targetQuote}`
+                      }
+                      value={record.clientOfferedPrice ?? ''}
+                      onChange={(e) =>
+                        onChange({
+                          ...record,
+                          clientOfferedPrice: e.target.value ? Number(e.target.value) : null,
+                          discountPercent: e.target.value ? null : record.discountPercent,
+                        })
+                      }
+                      className="flex-1 h-11 border border-slate-300 rounded-xl px-3.5 text-base font-bold text-slate-900 bg-white tabular-nums"
+                    />
+                    {(record.clientOfferedPrice != null || record.discountPercent != null) && (
+                      <button
+                        type="button"
+                        onClick={() =>
+                          onChange({
+                            ...record,
+                            clientOfferedPrice: null,
+                            discountPercent: null,
+                          })
+                        }
+                        className="px-3.5 h-11 rounded-xl border border-slate-300 bg-white text-xs font-bold text-slate-600"
+                      >
+                        Clear
+                      </button>
+                    )}
+                  </div>
                 </div>
 
                 {/* Plain English Answer (Yellow warning sign kept, golden border replaced with clean slate/blue border & separated badge) */}

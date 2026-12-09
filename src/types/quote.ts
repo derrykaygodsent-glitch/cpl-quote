@@ -72,6 +72,7 @@ export interface AssessmentRecord {
   customCleanersCount: number | null;
   customMaterialsFee: number | null;
   customServiceCharge: number | null;
+  discountPercent?: number | null;
   clientOfferedPrice: number | null;
   bossFinalPrice: number | null;
   includePaymentDetails: boolean;

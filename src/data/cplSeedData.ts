@@ -218,6 +218,7 @@ export function createBlankAssessment(seqNumber = 1): AssessmentRecord {
     customCleanersCount: null,
     customMaterialsFee: null,
     customServiceCharge: null,
+    discountPercent: null,
     clientOfferedPrice: null,
     bossFinalPrice: null,
     includePaymentDetails: true,

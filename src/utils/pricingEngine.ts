@@ -41,6 +41,8 @@ export interface AssessmentCalculation {
   maxSafeDiscount: number;
 
   // Active & Bargain Evaluation
+  discountPercent: number;
+  discountAmount: number;
   effectiveQuoteTotal: number;
   evaluatedOffer: number;
   offerMarginAmount: number;
@@ -384,16 +386,33 @@ export function calculateAssessment(
 
   const maxSafeDiscount = Math.max(0, initialAskPrice - walkAwayFloor);
 
+  const activeDiscountPercent =
+    record.discountPercent != null && record.discountPercent > 0
+      ? Math.min(100, Math.max(0, record.discountPercent))
+      : 0;
+
+  const discountAmount =
+    activeDiscountPercent > 0
+      ? Math.round((targetQuote * activeDiscountPercent) / 100)
+      : 0;
+
+  const discountedFromPercent =
+    activeDiscountPercent > 0 ? Math.max(0, targetQuote - discountAmount) : null;
+
   const effectiveQuoteTotal =
     record.bossFinalPrice != null && record.bossFinalPrice > 0
       ? record.bossFinalPrice
       : record.clientOfferedPrice != null && record.clientOfferedPrice > 0
       ? record.clientOfferedPrice
+      : discountedFromPercent != null
+      ? discountedFromPercent
       : targetQuote;
 
   const evaluatedOffer =
     record.clientOfferedPrice != null && record.clientOfferedPrice > 0
       ? record.clientOfferedPrice
+      : discountedFromPercent != null
+      ? discountedFromPercent
       : effectiveQuoteTotal;
 
   const offerMarginAmount = evaluatedOffer - directCost;
@@ -429,6 +448,8 @@ export function calculateAssessment(
     targetQuote,
     initialAskPrice,
     maxSafeDiscount,
+    discountPercent: activeDiscountPercent,
+    discountAmount,
     effectiveQuoteTotal,
     evaluatedOffer,
     offerMarginAmount,
