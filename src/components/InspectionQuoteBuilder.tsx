@@ -1099,6 +1099,7 @@ export const InspectionQuoteBuilder: React.FC<InspectionQuoteBuilderProps> = ({
                     Cost Breakdown (Tap Any Box to Edit)
                   </span>
                   {(record.customCleanersCount != null ||
+                    record.estimatedDays != null ||
                     record.customLabourCost != null ||
                     record.customMaterialsFee != null ||
                     record.customServiceCharge != null ||
@@ -1109,6 +1110,7 @@ export const InspectionQuoteBuilder: React.FC<InspectionQuoteBuilderProps> = ({
                         onChange({
                           ...record,
                           customCleanersCount: null,
+                          estimatedDays: null,
                           customLabourCost: null,
                           customMaterialsFee: null,
                           customServiceCharge: null,
@@ -1124,78 +1126,106 @@ export const InspectionQuoteBuilder: React.FC<InspectionQuoteBuilderProps> = ({
                 </div>
 
                 {record.services.includes('cleaning') && (
-                  <div className="grid grid-cols-2 gap-2.5 pb-1">
-                    <div>
-                      <label className="block text-[11px] font-bold text-slate-600 mb-1">
-                        Number of Cleaners
-                      </label>
-                      <input
-                        type="number"
-                        min={1}
-                        value={calc.effectiveCleaners}
-                        onChange={(e) =>
-                          onChange({
-                            ...record,
-                            customCleanersCount: Math.max(1, Number(e.target.value)),
-                          })
-                        }
-                        className="w-full h-10 border border-slate-300 rounded-lg px-2.5 text-sm font-bold text-[#1B396B] tabular-nums"
-                      />
+                  <div className="space-y-2.5 pb-1">
+                    <div className="grid grid-cols-2 gap-2.5">
+                      <div>
+                        <label className="block text-[11px] font-bold text-slate-600 mb-1">
+                          Number of Cleaners
+                        </label>
+                        <input
+                          type="number"
+                          min={1}
+                          value={calc.effectiveCleaners}
+                          onChange={(e) =>
+                            onChange({
+                              ...record,
+                              customCleanersCount: Math.max(1, Number(e.target.value)),
+                            })
+                          }
+                          className="w-full h-10 border border-slate-300 rounded-lg px-2.5 text-sm font-bold text-[#1B396B] tabular-nums"
+                        />
+                      </div>
+
+                      <div>
+                        <label className="block text-[11px] font-bold text-slate-600 mb-1">
+                          Days (Optional)
+                        </label>
+                        <select
+                          value={record.estimatedDays ?? 1}
+                          onChange={(e) => {
+                            const val = Number(e.target.value);
+                            onChange({
+                              ...record,
+                              estimatedDays: val >= 2 ? val : null,
+                            });
+                          }}
+                          className="w-full h-10 border border-slate-300 rounded-lg px-2.5 text-xs font-bold text-[#1B396B] bg-white"
+                        >
+                          <option value={1}>1 Day (Hidden on Invoice)</option>
+                          <option value={2}>2 Days (Show on Invoice)</option>
+                          <option value={3}>3 Days (Show on Invoice)</option>
+                          <option value={4}>4 Days (Show on Invoice)</option>
+                          <option value={5}>5 Days (Show on Invoice)</option>
+                        </select>
+                      </div>
                     </div>
-                    <div>
-                      <label className="block text-[11px] font-bold text-slate-600 mb-1">
-                        1. Labour (GH₵)
-                      </label>
-                      <input
-                        type="number"
-                        min={0}
-                        value={calc.labourCost}
-                        onChange={(e) =>
-                          onChange({
-                            ...record,
-                            customLabourCost: Math.max(0, Number(e.target.value)),
-                            bossFinalPrice: null,
-                          })
-                        }
-                        className="w-full h-10 border border-slate-300 rounded-lg px-2.5 text-sm font-bold text-[#1B396B] tabular-nums"
-                      />
-                    </div>
-                    <div>
-                      <label className="block text-[11px] font-bold text-slate-600 mb-1">
-                        2. Materials &amp; Machinery (GH₵)
-                      </label>
-                      <input
-                        type="number"
-                        min={0}
-                        value={calc.materialsCost}
-                        onChange={(e) =>
-                          onChange({
-                            ...record,
-                            customMaterialsFee: Math.max(0, Number(e.target.value)),
-                            bossFinalPrice: null,
-                          })
-                        }
-                        className="w-full h-10 border border-slate-300 rounded-lg px-2.5 text-sm font-bold text-[#1B396B] tabular-nums"
-                      />
-                    </div>
-                    <div>
-                      <label className="block text-[11px] font-bold text-slate-600 mb-1">
-                        3. Service, Logistics &amp; Sup. (GH₵)
-                      </label>
-                      <input
-                        type="number"
-                        min={0}
-                        value={calc.serviceAndLogisticsCost}
-                        onChange={(e) => {
-                          const desiredTotal = Math.max(0, Number(e.target.value));
-                          onChange({
-                            ...record,
-                            customServiceCharge: desiredTotal - calc.transportCost,
-                            bossFinalPrice: null,
-                          });
-                        }}
-                        className="w-full h-10 border border-slate-300 rounded-lg px-2.5 text-sm font-bold text-[#1B396B] tabular-nums"
-                      />
+
+                    <div className="grid grid-cols-3 gap-2">
+                      <div>
+                        <label className="block text-[11px] font-bold text-slate-600 mb-1">
+                          1. Labour (GH₵)
+                        </label>
+                        <input
+                          type="number"
+                          min={0}
+                          value={calc.labourCost}
+                          onChange={(e) =>
+                            onChange({
+                              ...record,
+                              customLabourCost: Math.max(0, Number(e.target.value)),
+                              bossFinalPrice: null,
+                            })
+                          }
+                          className="w-full h-10 border border-slate-300 rounded-lg px-2.5 text-sm font-bold text-[#1B396B] tabular-nums"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-[11px] font-bold text-slate-600 mb-1">
+                          2. Materials (GH₵)
+                        </label>
+                        <input
+                          type="number"
+                          min={0}
+                          value={calc.materialsCost}
+                          onChange={(e) =>
+                            onChange({
+                              ...record,
+                              customMaterialsFee: Math.max(0, Number(e.target.value)),
+                              bossFinalPrice: null,
+                            })
+                          }
+                          className="w-full h-10 border border-slate-300 rounded-lg px-2.5 text-sm font-bold text-[#1B396B] tabular-nums"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-[11px] font-bold text-slate-600 mb-1">
+                          3. Service &amp; Sup. (GH₵)
+                        </label>
+                        <input
+                          type="number"
+                          min={0}
+                          value={calc.serviceAndLogisticsCost}
+                          onChange={(e) => {
+                            const desiredTotal = Math.max(0, Number(e.target.value));
+                            onChange({
+                              ...record,
+                              customServiceCharge: desiredTotal - calc.transportCost,
+                              bossFinalPrice: null,
+                            });
+                          }}
+                          className="w-full h-10 border border-slate-300 rounded-lg px-2.5 text-sm font-bold text-[#1B396B] tabular-nums"
+                        />
+                      </div>
                     </div>
                   </div>
                 )}

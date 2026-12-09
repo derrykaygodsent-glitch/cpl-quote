@@ -216,6 +216,7 @@ export function createBlankAssessment(seqNumber = 1): AssessmentRecord {
     transportZone: 'local',
     customTransportFee: 200,
     customCleanersCount: null,
+    estimatedDays: null,
     customLabourCost: null,
     customMaterialsFee: null,
     customServiceCharge: null,

@@ -162,7 +162,15 @@ export function calculateAssessment(
         ? settings.cleanerMonthlyRate
         : settings.cleanerDailyRate;
 
-    const autoLabourCost = effectiveCleaners * cleanerRate;
+    const daysCount =
+      record.estimatedDays != null && record.estimatedDays >= 2
+        ? record.estimatedDays
+        : 1;
+
+    const autoLabourCost =
+      effectiveCleaners *
+      cleanerRate *
+      (record.cleaningJobType === 'monthly_contract' ? 1 : daysCount);
     labourCost =
       record.customLabourCost != null ? record.customLabourCost : autoLabourCost;
 
@@ -280,9 +288,14 @@ export function calculateAssessment(
   // Line items for Quote Sheet (Only Labour shows cleaner count; zero commentary on Materials & Service Charge)
   const lineItems: LineBreakdownItem[] = [];
   if (hasCleaningActivity) {
+    const daysCount =
+      record.estimatedDays != null && record.estimatedDays >= 2
+        ? record.estimatedDays
+        : 1;
+    const cleanerLabel = `${effectiveCleaners} Cleaner${effectiveCleaners > 1 ? 's' : ''}`;
     lineItems.push({
       label: 'Labour',
-      detail: `${effectiveCleaners} Cleaner${effectiveCleaners > 1 ? 's' : ''}`,
+      detail: daysCount >= 2 ? `${cleanerLabel}, ${daysCount} Days` : cleanerLabel,
       amount: labourCost,
     });
     if (materialsCost > 0) {

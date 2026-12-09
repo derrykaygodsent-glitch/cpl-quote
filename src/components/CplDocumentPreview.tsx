@@ -128,16 +128,23 @@ export const CplDocumentPreview: React.FC<CplDocumentPreviewProps> = ({
 
       {/* Details of Work + Total Areas Count */}
       <div className="mb-3">
-        <div className="flex items-center justify-between border-b border-slate-300 pb-1 mb-2">
+        <div className="flex items-center justify-between border-b border-slate-300 pb-1 mb-2 gap-2">
           <span className="text-xs font-bold text-[#1B396B] uppercase tracking-wider">
             Details of Work
           </span>
-          {(record.services.includes('cleaning') || record.services.includes('fumigation')) &&
-            calc.totalRoomsCount > 0 && (
-              <span className="text-[11px] font-bold bg-[#1B396B] text-white px-2.5 py-0.5 rounded">
-                Total: {calc.totalRoomsCount} {calc.totalRoomsCount === 1 ? 'Area' : 'Areas'}
+          <div className="flex items-center gap-1.5">
+            {record.estimatedDays != null && record.estimatedDays >= 2 && (
+              <span className="text-[11px] font-bold bg-[#8DC53E]/25 text-[#1B396B] px-2.5 py-0.5 rounded">
+                Duration: {record.estimatedDays} Days
               </span>
             )}
+            {(record.services.includes('cleaning') || record.services.includes('fumigation')) &&
+              calc.totalRoomsCount > 0 && (
+                <span className="text-[11px] font-bold bg-[#1B396B] text-white px-2.5 py-0.5 rounded">
+                  Total: {calc.totalRoomsCount} {calc.totalRoomsCount === 1 ? 'Area' : 'Areas'}
+                </span>
+              )}
+          </div>
         </div>
 
         {(record.services.includes('cleaning') || record.services.includes('fumigation')) &&
