@@ -5,6 +5,7 @@ import {
 } from '../types/quote';
 import {
   AssessmentCalculation,
+  calculatePaymentSplit,
   formatCurrency,
   LineBreakdownItem,
 } from '../utils/pricingEngine';
@@ -45,9 +46,8 @@ export const CplDocumentPreview: React.FC<CplDocumentPreviewProps> = ({
 
   const discountRowAmount = priceDifference < 0 ? Math.abs(priceDifference) : 0;
 
-  const advancePayment70 = Math.round(calc.effectiveQuoteTotal * 0.7 * 100) / 100;
-  const balancePayment30 =
-    Math.round((calc.effectiveQuoteTotal - advancePayment70) * 100) / 100;
+  const { advance70: advancePayment70, balance30: balancePayment30 } =
+    calculatePaymentSplit(calc.effectiveQuoteTotal);
 
   const activeSofas = record.sofaItems.filter((i) => i.quantity > 0);
   const activeCars = record.carItems.filter((i) => i.quantity > 0);

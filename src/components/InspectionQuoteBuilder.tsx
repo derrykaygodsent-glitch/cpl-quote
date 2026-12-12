@@ -15,6 +15,7 @@ import {
 } from '../types/quote';
 import {
   AssessmentCalculation,
+  calculatePaymentSplit,
   formatCurrency,
   formatWholeCurrency,
 } from '../utils/pricingEngine';
@@ -184,8 +185,7 @@ export const InspectionQuoteBuilder: React.FC<InspectionQuoteBuilderProps> = ({
   };
 
   const handleCopySummary = () => {
-    const advance70 = Math.round(calc.effectiveQuoteTotal * 0.7 * 100) / 100;
-    const balance30 = Math.round((calc.effectiveQuoteTotal - advance70) * 100) / 100;
+    const { advance70, balance30 } = calculatePaymentSplit(calc.effectiveQuoteTotal);
 
     const lines = [
       `*${settings.companyName.toUpperCase()}*`,
@@ -895,7 +895,7 @@ export const InspectionQuoteBuilder: React.FC<InspectionQuoteBuilderProps> = ({
                     70% Before Work Begins
                   </div>
                   <div className="font-bold text-sm text-[#8DC53E] tabular-nums">
-                    {formatCurrency(Math.round(calc.effectiveQuoteTotal * 0.7 * 100) / 100)}
+                    {formatCurrency(calculatePaymentSplit(calc.effectiveQuoteTotal).advance70)}
                   </div>
                 </div>
                 <div className="bg-white/10 rounded-lg px-2.5 py-1.5">
@@ -903,13 +903,7 @@ export const InspectionQuoteBuilder: React.FC<InspectionQuoteBuilderProps> = ({
                     30% Balance After Work
                   </div>
                   <div className="font-bold text-sm text-white tabular-nums">
-                    {formatCurrency(
-                      Math.round(
-                        (calc.effectiveQuoteTotal -
-                          Math.round(calc.effectiveQuoteTotal * 0.7 * 100) / 100) *
-                          100
-                      ) / 100
-                    )}
+                    {formatCurrency(calculatePaymentSplit(calc.effectiveQuoteTotal).balance30)}
                   </div>
                 </div>
               </div>

@@ -87,8 +87,29 @@ export function countRoomsTotal(rooms: RoomAssessment): number {
   );
 }
 
-function roundToNearest10(val: number): number {
-  return Math.round(val / 10) * 10;
+function roundToNearest50(val: number): number {
+  return Math.round(val / 50) * 50;
+}
+
+function roundToNearest100(val: number): number {
+  return Math.round(val / 100) * 100;
+}
+
+export function calculatePaymentSplit(total: number): {
+  advance70: number;
+  balance30: number;
+} {
+  const cleanTotal = Math.round(total);
+  if (cleanTotal <= 0) {
+    return { advance70: 0, balance30: 0 };
+  }
+  const raw70 = cleanTotal * 0.7;
+  const advance70 =
+    cleanTotal >= 500
+      ? roundToNearest50(raw70)
+      : Math.round(raw70 / 10) * 10;
+  const balance30 = Math.max(0, cleanTotal - advance70);
+  return { advance70, balance30 };
 }
 
 export function calculateAssessment(
@@ -201,7 +222,7 @@ export function calculateAssessment(
       const postConstructionExtra =
         record.cleaningJobType === 'post_construction' ? 70 : 0;
 
-      consumablesPortion = roundToNearest10(
+      consumablesPortion = roundToNearest50(
         settings.baseConsumablesFee +
           extraSteps * settings.consumablesStepFee +
           dirtExtraSoap +
@@ -209,24 +230,26 @@ export function calculateAssessment(
       );
     }
 
-    const autoMaterialsTotal = machineryPortion + consumablesPortion;
+    const autoMaterialsTotal = roundToNearest50(machineryPortion + consumablesPortion);
 
     materialsCost =
-      record.customMaterialsFee != null ? record.customMaterialsFee : autoMaterialsTotal;
+      record.customMaterialsFee != null
+        ? Math.round(record.customMaterialsFee)
+        : autoMaterialsTotal;
 
-    // Service Charge (Company Profit & Supervision) - kept exactly as user liked
+    // Service Charge: round total cleaning quote to a clean hundred figure (e.g. 2000, 3500, 5000)
     const baseOperating = labourCost + materialsCost + transportCost;
-    const autoServiceCharge = roundToNearest10(
-      Math.max(
-        400,
-        baseOperating * (settings.targetServiceMarginPercent / 100) +
-          (rooms.bedrooms >= 4 ? 250 : 0)
-      )
+    const rawServiceCharge = Math.max(
+      400,
+      baseOperating * (settings.targetServiceMarginPercent / 100) +
+        (rooms.bedrooms >= 4 ? 250 : 0)
     );
+    const roundedTargetTotal = roundToNearest100(baseOperating + rawServiceCharge);
+    const autoServiceCharge = Math.max(400, roundedTargetTotal - baseOperating);
 
     serviceCharge =
       record.customServiceCharge != null
-        ? record.customServiceCharge
+        ? Math.round(record.customServiceCharge)
         : autoServiceCharge;
 
     cleaningSubtotal = labourCost + materialsCost + transportCost + serviceCharge;
@@ -244,7 +267,7 @@ export function calculateAssessment(
     if (sofaItemsRaw > 0) {
       sofaCallout = hasCleaning
         ? 0
-        : roundToNearest10(settings.minSofaCalloutFee + transportCost);
+        : roundToNearest50(settings.minSofaCalloutFee + transportCost);
       sofaSubtotal = sofaItemsRaw + sofaCallout;
     }
   }
@@ -253,7 +276,7 @@ export function calculateAssessment(
   let fumigationSubtotal = 0;
   if (services.includes('fumigation')) {
     const severityMult = record.fumigationSeverity === 'heavy' ? 1.2 : 1.0;
-    const baseSpray = roundToNearest10(
+    const baseSpray = roundToNearest100(
       (settings.fumigationBaseRate + totalRoomsCount * settings.fumigationPerRoomRate) *
         severityMult
     );
@@ -387,14 +410,14 @@ export function calculateAssessment(
 
   const directCost = cleaningDirect + otherDepartmentsDirect;
 
-  const walkAwayFloor = roundToNearest10(
+  const walkAwayFloor = roundToNearest100(
     Math.min(
       targetQuote,
       directCost * (1 + settings.minSafeMarginPercent / 100)
     )
   );
 
-  const initialAskPrice = roundToNearest10(
+  const initialAskPrice = roundToNearest100(
     targetQuote * (1 + settings.bargainingBufferPercent / 100)
   );
 
@@ -405,22 +428,28 @@ export function calculateAssessment(
       ? Math.min(100, Math.max(0, record.discountPercent))
       : 0;
 
-  const discountAmount =
+  const rawDiscounted =
     activeDiscountPercent > 0
-      ? Math.round((targetQuote * activeDiscountPercent) / 100)
-      : 0;
+      ? targetQuote * (1 - activeDiscountPercent / 100)
+      : targetQuote;
 
   const discountedFromPercent =
-    activeDiscountPercent > 0 ? Math.max(0, targetQuote - discountAmount) : null;
+    activeDiscountPercent > 0
+      ? Math.max(0, targetQuote >= 1000 ? roundToNearest50(rawDiscounted) : Math.round(rawDiscounted / 10) * 10)
+      : null;
 
-  const effectiveQuoteTotal =
+  const discountAmount =
+    discountedFromPercent != null ? Math.max(0, targetQuote - discountedFromPercent) : 0;
+
+  const effectiveQuoteTotal = Math.round(
     record.bossFinalPrice != null && record.bossFinalPrice > 0
       ? record.bossFinalPrice
       : record.clientOfferedPrice != null && record.clientOfferedPrice > 0
       ? record.clientOfferedPrice
       : discountedFromPercent != null
       ? discountedFromPercent
-      : targetQuote;
+      : targetQuote
+  );
 
   const evaluatedOffer =
     record.clientOfferedPrice != null && record.clientOfferedPrice > 0
